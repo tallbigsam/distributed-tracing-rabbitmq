@@ -1,0 +1,44 @@
+# OpenTelemetry Collector — receives OTLP from the Java services and forwards traces to Grafana Cloud.
+#
+# Flow:
+#   service-a / service-b  --OTLP/http-->  collector (:4318)  --OTLP/http-->  Grafana Cloud
+#
+# Required environment variables (set in .env or docker compose):
+#   GRAFANA_CLOUD_OTLP_ENDPOINT  Grafana Cloud OTLP gateway URL (e.g. https://otlp-gateway-prod-us-central-0.grafana.net/otlp)
+#   GRAFANA_CLOUD_OTLP_HEADERS   Authorization header value only (e.g. "Basic <base64>")
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+
+exporters:
+  otlphttp/grafana_cloud:
+    endpoint: ${env:GRAFANA_CLOUD_OTLP_ENDPOINT}
+    headers:
+      Authorization: ${env:GRAFANA_CLOUD_OTLP_HEADERS}
+
+  # Uncomment for local collector debugging without Grafana Cloud:
+  # debug:
+  #   verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/grafana_cloud]
+      # exporters: [otlphttp/grafana_cloud, debug]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/grafana_cloud]
+      # exporters: [otlphttp/grafana_cloud, debug]
