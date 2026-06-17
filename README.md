@@ -29,6 +29,7 @@ service-a  -->  RabbitMQ  -->  service-b
 ```bash
 cp otel.env.example .env
 # Edit .env — set GRAFANA_CLOUD_OTLP_ENDPOINT and GRAFANA_CLOUD_OTLP_HEADERS
+# Get the creds from going to grafana vis -> you'll land on a homepage -> under account overview you should see "manage plan" under "your plan" click "manage plan", you'll then be sent to a white background management page, choose your stack name under the "Grafana Cloud" section, you'll see your managed data sources, choose "configure" under "OpenTelemetry", generate your environment values and edit in .env. 
 ```
 
 ### 2. Start RabbitMQ
