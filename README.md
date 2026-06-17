@@ -130,4 +130,4 @@ distributed-tracing-rabbitmq-demo/
 
 - Kubernetes manifests and Helm charts
 - Grafana Alloy
-- Metrics and logs export
+- Metrics export
